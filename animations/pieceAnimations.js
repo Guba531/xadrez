@@ -32,7 +32,7 @@ export function animarDama(progresso, contexto) {
 
     rastro.push({ row: novaRow, col: novaCol });
 
-    if (rastro.lenght > 24) {
+    if (rastro.length > 24) {
         rastro.shift();
     }
 

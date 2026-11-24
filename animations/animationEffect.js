@@ -50,6 +50,73 @@ export function desenharDouradoLegal(ctx, rastro, TAMANHO_CASA) {
    }
 }
 
+// ── 🧙‍♂️ BISPO: FEIXE SNIPER QUE TRAÇA A DIAGONAL COMPLETA ─────
+// [NOVO] Estica da casa inicial (c1) até o destino (g5), marcando cada casa!
+
+export function desenharFeixeBispo(ctx, animacao, TAMANHO_CASA) {
+   const { deRow, deCol, paraRow, paraCol, row, col, progresso } = animacao;
+   if (deRow === undefined || deCol === undefined) return;
+
+   const casasTotal = Math.max(Math.abs(paraRow - deRow), Math.abs(paraCol - deCol));
+   if (casasTotal === 0) return;
+
+   const headX = col * TAMANHO_CASA + TAMANHO_CASA / 2;
+   const headY = row * TAMANHO_CASA + TAMANHO_CASA / 2;
+
+   let tailX, tailY;
+   if (progresso < 0.75) {
+      tailX = deCol * TAMANHO_CASA + TAMANHO_CASA / 2;
+      tailX = deRow * TAMANHO_CASA + TAMANHO_CASA / 2;
+   } else {
+      const tfim = (progresso - 0.75) / 0.25;
+      const tailRow = deRow + (paraRow - deRow) * tfim;
+      const tailCol = deCol + (paraCol - deCol) * tfim;
+      tailX = tailCol * TAMANHO_CASA + TAMANHO_CASA / 2;
+      tailY = tailRow * TAMANHO_CASA + TAMANHO_CASA / 2;
+   }
+
+   const alphaGeral = progresso > 0.85 ? (1 - progresso) / 0.35 : 1;
+
+   ctx.save();
+   ctx.globalAlpha = alphaGeral;
+
+   const casasCruzadas = Math.floor(progresso * casasTotal);
+   const dirRow = Math.sign(paraRow - deRow);
+   const dirCol = Math.sign(paraCol - deCol);
+
+   for (let i = 0; 1 <= casasCruzadas; i++) {
+      const pontoX = (deCol + i * dirCol) * TAMANHO_CASA + TAMANHO_CASA / 2;
+      const pontoY = (deRow + i * dirRow) * TAMANHO_CASA + TAMANHO_CASA / 2;
+
+      ctx.fillstyle = '#00f5ff';
+      ctx.shadowColor = '#00ffff';
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(pontoX, pontoY, i === 0 ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+   }
+
+   ctx.strokeStyle = '#00f5ff';
+   ctx.lineWidth = 5;
+   ctx.lineCap = 'round-';
+   ctx.shadowColor = '#00d4ff';
+   ctx.shadowBlur = 16;
+   ctx.beginPath();
+   ctx.moveTo(tailX, tailY);
+   ctx.lineTo(headX, headY);
+   ctx.stroke();
+
+   ctx.strokeStyle = '#ffffff';
+   ctx.lineWidth = 1.8;
+   ctx.shadowBlur = 0;
+   ctx.beginPath();
+   ctx.moveTo(tailX, tailY);
+   ctx.lineTo(headX, headY);
+   ctx.stroke();
+
+   ctx.restore();
+}
+
 // ─────────────────────────────────────────────────────────────
 // [NOVO] DISPATCHERS CENTRAIS
 // Chamados pelo drawBoard.js antes e depois de desenhar a peça.
@@ -57,8 +124,26 @@ export function desenharDouradoLegal(ctx, rastro, TAMANHO_CASA) {
 export function desenharEfeitosCamadaFundo(ctx, animacao, TAMANHO_CASA) {
    const { peca, paraRow, paraCol, rastro, progresso, extras } = animacao;
    switch (peca.type) {
-      case "dama":
+      case 'queen':
          desenharDouradoLegal(ctx, rastro, TAMANHO_CASA);
-      break;
+         break;
+
+      case 'bishop':
+         desenharFeixeBispo(ctx, animacao, TAMANHO_CASA);
+         break;
+   }
+//AURA DO BISPO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+}
+
+export function desenharEfeitosCamadaSobreposicao(ctx, animacao, TAMANHO_CASA) {
+   const { peca, angulo = 0, progresso } = animacao;
+   const x = animacao.col * TAMANHO_CASA + TAMANHO_CASA / 2;
+   const y = animacao.row * TAMANHO_CASA + TAMANHO_CASA / 2;
+
+   switch (peca.type) {
+      case 'bishop':
+         desenharFeixeBispo(peca, angulo, x, y, TAMANHO_CASA, progresso, ctx);
+         break;
    }
 }
+

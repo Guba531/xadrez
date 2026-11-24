@@ -25,7 +25,7 @@
 //   ctx.save/restore() → salva e restaura o estado do ctx
 // ═══════════════════════════════════════════════════════
 
-import { desenharEfeitosCamadaFundo } from "../animations/animationEffect.js";
+import { desenharEfeitosCamadaFundo, desenharEfeitosCamadaSobreposicao } from "../animations/animationEffect.js";
 
 
 // Tamanho de cada casa em pixels
@@ -250,6 +250,8 @@ export function desenharPecas(ctx, grid, pecaAnimada = null) {
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
     ctx.restore();
+
+    desenharEfeitosCamadaSobreposicao(ctx, pecaAnimada, TAMANHO_CASA);
   }
 }
 
