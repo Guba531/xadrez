@@ -60,13 +60,16 @@ export function desenharFeixeBispo(ctx, animacao, TAMANHO_CASA) {
    const casasTotal = Math.max(Math.abs(paraRow - deRow), Math.abs(paraCol - deCol));
    if (casasTotal === 0) return;
 
+   /* headX, headY (ponta da frente): converte row,
+    col para pixels. Fica sempre grudada no bispo,
+     acompanhando inclusive a curva dele. */
    const headX = col * TAMANHO_CASA + TAMANHO_CASA / 2;
    const headY = row * TAMANHO_CASA + TAMANHO_CASA / 2;
 
    let tailX, tailY;
    if (progresso < 0.75) {
       tailX = deCol * TAMANHO_CASA + TAMANHO_CASA / 2;
-      tailX = deRow * TAMANHO_CASA + TAMANHO_CASA / 2;
+      tailY = deRow * TAMANHO_CASA + TAMANHO_CASA / 2;
    } else {
       const tfim = (progresso - 0.75) / 0.25;
       const tailRow = deRow + (paraRow - deRow) * tfim;
@@ -75,20 +78,31 @@ export function desenharFeixeBispo(ctx, animacao, TAMANHO_CASA) {
       tailY = tailRow * TAMANHO_CASA + TAMANHO_CASA / 2;
    }
 
+   // alphaGeral: nos últimos 15% (progresso > 0.85),
+   //  faz a opacidade cair de 1 até 0
+   //  para o feixe não sumir com um corte seco.
    const alphaGeral = progresso > 0.85 ? (1 - progresso) / 0.35 : 1;
 
    ctx.save();
    ctx.globalAlpha = alphaGeral;
 
+   //casasCruzadas = Math.floor(progresso * casasTotal):
+   //  calcula quantas casas inteiras da diagonal o
+   //  bispo já alcançou até o momento
+   //  (ex.: numa viagem de 4 casas, em 0.50 já cruzou 2).
    const casasCruzadas = Math.floor(progresso * casasTotal);
    const dirRow = Math.sign(paraRow - deRow);
    const dirCol = Math.sign(paraCol - deCol);
 
-   for (let i = 0; 1 <= casasCruzadas; i++) {
+   //O loop for (let i = 0; i <= casasCruzadas; i++): anda casa por
+   //  casa em linha reta desde a origem e desenha um círculo
+   //  (arc) no centro de cada uma
+   //  — usando raio 5 na casa inicial (i === 0) e 3.5 nas seguintes.
+   for (let i = 0; i <= casasCruzadas; i++) {
       const pontoX = (deCol + i * dirCol) * TAMANHO_CASA + TAMANHO_CASA / 2;
       const pontoY = (deRow + i * dirRow) * TAMANHO_CASA + TAMANHO_CASA / 2;
 
-      ctx.fillstyle = '#00f5ff';
+      ctx.fillStyle = '#00f5ff';
       ctx.shadowColor = '#00ffff';
       ctx.shadowBlur = 0;
       ctx.beginPath();
@@ -98,7 +112,7 @@ export function desenharFeixeBispo(ctx, animacao, TAMANHO_CASA) {
 
    ctx.strokeStyle = '#00f5ff';
    ctx.lineWidth = 5;
-   ctx.lineCap = 'round-';
+   ctx.lineCap = 'round';
    ctx.shadowColor = '#00d4ff';
    ctx.shadowBlur = 16;
    ctx.beginPath();
@@ -117,6 +131,24 @@ export function desenharFeixeBispo(ctx, animacao, TAMANHO_CASA) {
    ctx.restore();
 }
 
+export function desenharAuraBispo(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso) {
+   ctx.save();
+   ctx.translate(x, y);
+   ctx.rotate(angulo);
+
+   const pulso = Math.sin(progresso * Math.PI);
+
+   ctx.shadowColor = '#00ffff';
+   ctx.shadowBlur = TAMANHO_CASA * 0.45 * pulso;
+   ctx.font = `${TAMANHO_CASA * 0.72}px serif`;
+   ctx.textAlign = 'center';
+   ctx.textBaseLine = 'middle';
+
+   ctx.fillStyle = peca.color === 'white' ? 'rgba(235, 255, 255, 0.95)' : 'rgba(15, 35, 45, 0.95';
+   ctx.fillText(peca.symbol, 0, 1);
+   ctx.restore();
+}
+
 // ─────────────────────────────────────────────────────────────
 // [NOVO] DISPATCHERS CENTRAIS
 // Chamados pelo drawBoard.js antes e depois de desenhar a peça.
@@ -132,7 +164,6 @@ export function desenharEfeitosCamadaFundo(ctx, animacao, TAMANHO_CASA) {
          desenharFeixeBispo(ctx, animacao, TAMANHO_CASA);
          break;
    }
-//AURA DO BISPO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 }
 
 export function desenharEfeitosCamadaSobreposicao(ctx, animacao, TAMANHO_CASA) {
@@ -142,7 +173,7 @@ export function desenharEfeitosCamadaSobreposicao(ctx, animacao, TAMANHO_CASA) {
 
    switch (peca.type) {
       case 'bishop':
-         desenharFeixeBispo(peca, angulo, x, y, TAMANHO_CASA, progresso, ctx);
+         desenharAuraBispo(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso);
          break;
    }
 }

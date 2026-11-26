@@ -120,7 +120,8 @@ export function animarBispo(progresso, contexto) {
         deRow,
         deCol,
         deltaRow,
-        deltaCol
+        deltaCol,
+        rastro = []
     } = contexto;
 
     const suave = progresso * progresso * (3 - 2 * progresso);
@@ -129,13 +130,16 @@ export function animarBispo(progresso, contexto) {
     let novaCol = deCol + deltaCol * suave;
 
     // Curva
-    const distancia = Math.hypot(deltaRow * suave);
+    const distancia = Math.hypot(deltaRow, deltaCol);
     const curva = Math.sin(progresso * Math.PI) * 0.32;
 
     if (distancia > 0) {
         novaRow += (-deltaCol / distancia) * curva;
         novaCol += (deltaRow / distancia) * curva;
     }
+
+    rastro.push({ row: novaRow, col: novaCol });
+    if (rastro.length > 26) rastro.shift();
 
     const angulo = Math.sin(progresso * Math.PI) * 0.30;
 

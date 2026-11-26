@@ -34,7 +34,7 @@ export function animarMovimento(
 
     // A dama precisa de mais tempo para executar sua dança.
     // As outras peças continuam usando os 600 ms originais
-    const duracao = peca.type === 'queen' ? 1100 : 600;
+    const duracao = peca.type === 'queen' ? 1100 : 900;
     const inicio = performance.now();
 
     // Guarda as últimas posições da dama para desenhar seu rastro.
