@@ -149,6 +149,84 @@ export function desenharAuraBispo(ctx, peca, x, y, angulo, TAMANHO_CASA, progres
    ctx.restore();
 }
 
+// ── 🏰 TORRE: IMPACTO SÍSMICO + EXPLOSÃO DE PARTÍCULAS ────────
+// [NOVO] Explosão com anel de choque e partículas voando radialmente
+export function desenharImpactoTorre(ctx, paraRow, paraCol, TAMANHO_CASA, progresso) {
+
+   // O impacto acontece nos últimos 25% da animação (quando a torre freia bruscamente)
+   if (progresso < 0.75) return;
+
+   // t vai de 0 (momento do choque) a 1 (fim da dissipação)
+   const t = (progresso - 0.75) / 0.25;
+
+   const x = paraCol * TAMANHO_CASA + TAMANHO_CASA / 2;
+   const y = paraRow * TAMANHO_CASA + TAMANHO_CASA / 2;
+
+   // ── 1. [NOVO] ONDA DE CHOQUE DUPLA (Anéis de energia no chão) ──
+   ctx.save();
+   ctx.globalAlpha = (1 - t) * 0.8;
+   ctx.strokeStyle = '#ff3300';
+   ctx.lineWidth = 4 * (1 - t);
+   ctx.shadowColor = '#ff5500'
+   ctx.shadowBlur = 12;
+
+   // Anel primario
+   ctx.beginPath();
+   ctx.arc(x, y, t * TAMANHO_CASA * 0.7, 0, Math.PI * 2);
+   ctx.stroke();
+
+   // Anel secundario
+   ctx.lineWidth = 2 * (1 - t);
+   ctx.strokeStyle = '#ffcc00';
+   ctx.beginPath();
+   ctx.arc(x, y, Math.min(t * 1.4, 1) * TAMANHO_CASA * 0.85, 0, Math.PI * 2);
+   ctx.stroke();
+   ctx.restore();
+
+   // 2. [NOVO] EXPLOSAO DE ESTILHACOS E FAISCAS (12 particulas
+   const totalParticulas = 12;
+   // Easing: as particulas saem ultrarapidas e vao desacelerando no ar
+   const dispersao = (1 - Math.pow(1 - t, 3));
+
+   ctx.save();
+   for (let i = 0; i < totalParticulas; i++) {
+      // Angulo uniforme com pequena variacao organica
+      const angulo = (i / totalParticulas) * Math.PI * 2 + (i % 3) * 0.2;
+
+      // Distância radial que cada partícula percorre (alternando curtas e longas)
+      const distanciaMax = TAMANHO_CASA * (0.45 + (i % 4) * 0.15);
+      const distanciaAtual = dispersao * distanciaMax;
+
+      // Trajetória X e Y
+      const px = x + Math.cos(angulo) * distanciaAtual;
+      // Pequena gravidade: conforme t avança, os fragmentos caem um pouco no eixo Y
+      const py = y + Math.sin(angulo) * distanciaAtual + (t * t * 14);
+
+      // [NOVO] Partículas bem maiores! 
+      // Nascem com 7px ou 6px (quase o dobro do tamanho original) e encolhem até 1px
+      const tamanhoBase = 7 - (i % 2); // Gera particulas de 7px e 6px
+      const raio = Math.max(1, tamanhoBase * (1 - t));
+
+      //"No Canvas, Math.max(minimo, calculo) serve como limitador inferior para evitar que o raio de um círculo
+      // fique negativo ou invisível. Para mudar o tamanho visual de algo que encolhe, alteramos a base da
+      //  multiplicação, e não o limitador do Math.max."
+
+      // Cores alternadas: faíscas amarelas, brasas laranjas e fragmentos vermelhos\
+      const cores = ['#ffe600', '#ff6600', '#ff1a1a', '#ffffff'];
+      const cor = cores[i % cores.length];
+
+      ctx.globalAlpha = (1 - t) * 0.95;
+      ctx.fillStyle = cor;
+      ctx.shadowColor = cor;
+      ctx.shadowBlur = 8;
+
+      ctx.beginPath();
+      ctx.arc(px, py, raio, 0, Math.PI * 2);
+      ctx.fill();
+   }
+   ctx.restore();
+}
+
 // ─────────────────────────────────────────────────────────────
 // [NOVO] DISPATCHERS CENTRAIS
 // Chamados pelo drawBoard.js antes e depois de desenhar a peça.
@@ -162,6 +240,10 @@ export function desenharEfeitosCamadaFundo(ctx, animacao, TAMANHO_CASA) {
 
       case 'bishop':
          desenharFeixeBispo(ctx, animacao, TAMANHO_CASA);
+         break;
+
+      case 'rook':
+         desenharImpactoTorre(ctx, paraRow, paraCol, TAMANHO_CASA, progresso);
          break;
    }
 }
