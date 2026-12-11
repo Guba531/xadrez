@@ -328,8 +328,6 @@ function executarMovimento(deRow, deCol, paraRow, paraCol) {
   estado.movValidos = [];
 
   const estaEmXeque = estado.board.estaEmXeque(proximoTurno);
-  console.log("O Rei branco esta em xeque?", estado.board.estaEmXeque('white'))
-  console.log("O Rei preto esta em xeque?", estado.board.estaEmXeque('black'));
   const temJogadas = estado.board.temMovimentosLegais(proximoTurno);
 
   atualizarTurno(proximoTurno);

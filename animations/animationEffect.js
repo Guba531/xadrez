@@ -227,6 +227,83 @@ export function desenharImpactoTorre(ctx, paraRow, paraCol, TAMANHO_CASA, progre
    ctx.restore();
 }
 
+export function desenharAuraTorre(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso) {
+   ctx.save();
+   ctx.translate(x, y);
+   ctx.rotate(angulo);
+
+   const intensidade = 0.5 + Math.sin(progresso * Math.PI) * 0.5;
+
+   ctx.shadowColor = '#ff0000';
+   ctx.shadowBlur = TAMANHO_CASA * 0.52 * intensidade;
+   ctx.font = `${TAMANHO_CASA * 0.72}px serif`;
+   ctx.textAlign = 'center';
+   ctx.textBaseLine = 'middle';
+
+   ctx.fillStyle = peca.color === 'white' ? 'rgba(255, 230, 230, 0.95)' : 'rgba(40, 5, 5, 0.95)';
+   ctx.fillText(peca.symbol, 0, 1);
+   ctx.restore();
+}
+
+// ── ♟️ PEÃO: TUFOS DE POEIRA DE MARCHA + SOMBRA ───────────────
+// [NOVO] Nuvens de poeira cartoon que se abrem para os lados a cada pisada firme
+export function desenharPassosPeao(ctx, TAMANHO_CASA, progresso, x, yChao, elevacaoPasso = 0) {
+   // 1. [NOVO] Sombra dinâmica no chão (encolhe quando o peão sobe)
+   const escalaSombra = Math.max(0.4, 1 - elevacaoPasso * 1.8);
+   ctx.save();
+   ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+   ctx.beginPath();
+   ctx.ellipse(
+      x,
+      yChao + TAMANHO_CASA * 0.35,
+      TAMANHO_CASA * 0.24 * escalaSombra,
+      TAMANHO_CASA * 0.10 * escalaSombra,
+      0,
+      0,
+      Math.PI * 2
+   );
+   ctx.fill();
+   ctx.restore();
+
+   // 2. [NOVO] Nuvens de poeira a cada impacto do pé no chão
+  // A poeira surge quando a elevação está próxima de zero (momento do pisão)
+  const cicloPisada = (progresso * 4) % 1;
+  if (cicloPisada > 0.45) return;
+
+  const t = cicloPisada / 0.45;
+  const opacidade = (1 - t) * 0.75;
+  const expansaoX = t * 18;
+  const raioNuvem = (1 - t * 0.3) * 7;
+
+  ctx.save();
+  ctx.fillStyle = `rgba(255, 176, 49, ${opacidade})`;
+  // com um contorno sutil em tom ambar/ouro envelhecido:
+  ctx.strokeStyle = `rgba(255, 159, 4, ${opacidade * 0.7})`;
+  ctx.lineWidth = 1.2; // Levemente mais fino para dar leveza;
+  // ctx.strokeStyle = "rgba(255, 159, 4, 0.75)";
+
+  ctx.shadowColor = 'rgba(255, 215, 130, 0.4)';
+  ctx.shadowBlur = 4;
+
+  const yPoeira = yChao + TAMANHO_CASA * 0.34;
+
+  // Nuvem esquerda
+  ctx.beginPath();
+  ctx.arc(x - 8 - expansaoX, yPoeira, raioNuvem, 0, Math.PI * 2);
+  ctx.arc(x - 14 - expansaoX, yPoeira - 3, raioNuvem * 0.75, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Nuvem direita
+  ctx.beginPath();
+  ctx.arc(x + 8 + expansaoX, yPoeira, raioNuvem, 0, Math.PI * 2);
+  ctx.arc(x + 14 + expansaoX, yPoeira - 3, raioNuvem * 0.75, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 // ─────────────────────────────────────────────────────────────
 // [NOVO] DISPATCHERS CENTRAIS
 // Chamados pelo drawBoard.js antes e depois de desenhar a peça.
@@ -245,6 +322,15 @@ export function desenharEfeitosCamadaFundo(ctx, animacao, TAMANHO_CASA) {
       case 'rook':
          desenharImpactoTorre(ctx, paraRow, paraCol, TAMANHO_CASA, progresso);
          break;
+
+      case 'pawn':
+      //  yChao usa a linha original do tabuleiro (animacao.col e contexto da linha)
+      const px = animacao.col * TAMANHO_CASA + TAMANHO_CASA / 2;
+      // Calculamos o centro da casa no chão (desfazendo a elevação visual para a sombra ficar no chão)
+      const elev = animacao.extras?.elevacaoPasso ?? 0;
+      const pyChao = (animacao.row + elev) * TAMANHO_CASA + TAMANHO_CASA / 2;
+      desenharPassosPeao(ctx, TAMANHO_CASA, progresso, px, pyChao, elev);
+      break;
    }
 }
 
@@ -256,6 +342,10 @@ export function desenharEfeitosCamadaSobreposicao(ctx, animacao, TAMANHO_CASA) {
    switch (peca.type) {
       case 'bishop':
          desenharAuraBispo(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso);
+         break;
+
+      case 'rook':
+         desenharAuraTorre(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso);
          break;
    }
 }
