@@ -304,6 +304,90 @@ export function desenharPassosPeao(ctx, TAMANHO_CASA, progresso, x, yChao, eleva
   ctx.restore();
 }
 
+// ── ♚ REI: AURA IMPERIAL "CHEGOU QUEM MANDA" ─────────────────
+// [NOVO] Halo solar expansivo, anel de realeza e glifo banhado a ouro
+export function desenharAuraRei(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso) {
+   const pulso = Math.sin(progresso * Math.PI);
+
+   // [NOVO] Raio bem maior (quase 40px de raio, ocupa a casa inteira!)
+   const raioAura = TAMANHO_CASA * (0.40 + pulso * 0.28);
+
+   ctx.save();
+
+   const grad = ctx.createRadialGradient(x, y, 6, x, y, raioAura);
+   grad.addColorStop(0, `rgba(255, 245, 180, ${0.85 * pulso})`);
+   grad.addColorStop(0.35, `rgba(255, 190, 20, ${0.55 * pulso})`);
+   grad.addColorStop(0.70, `rgba(255, 130, 0, ${0.25 * pulso})`);
+   grad.addColorStop(1, 'rgba(255, 130, 0, 0)');
+
+   ctx.fillStyle = grad
+   ctx.beginPath();
+   ctx.arc(x, y, raioAura, 0, Math.PI * 2);
+   ctx.fill();
+
+   // 2. [NOVO] ANEL DE AUREOLA REAL EXPANSIVO
+   ctx.strokeStyle = `rgba(255, 220, 80, ${0.60 * pulso})`;
+   ctx.lineWidth = 2;
+   ctx.shadowColor = '#ffd700';
+   ctx.shadowBlur = 10;
+   ctx.beginPath();
+   ctx.arc(x, y, raioAura * 0.72, 0, Math.PI * 2);
+   ctx.stroke();
+   
+   // 3. [NOVO] O PROPRIO GLIFO DO REI BRILHA EM OURO MACICO
+   ctx.translate(x, y);
+   ctx.rotate(angulo);
+   ctx.shadowColor = '#ffb300';
+   ctx.shadowBlur = TAMANHO_CASA * 0.40 * pulso;
+   ctx.font = `${TAMANHO_CASA * 0.72}px serif`;
+   ctx.textAlign = 'center';
+   ctx.textBaseLine = 'middle';
+
+   ctx.fillStyle = peca.color === 'white'
+      ? 'rgba(255, 255, 240, 0.98)'
+      : 'rgba(50, 30, 5, 0.98)';
+      ctx.fillText(peca.symbol, 0, 1);
+
+      ctx.restore();
+}
+
+export function desenharAuraCavalo(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso) {
+   const pulso = Math.sin(progresso * Math.PI);
+   if (pulso < 0.05) return;
+
+   ctx.save();
+   ctx.translate(x, y);
+   ctx.rotate(angulo);
+
+   // 1 [NOVO] GLOW ROXO VIBRANTE / VIOLETA NEON NA PECA
+   ctx.shadowColor = '#d000ff';
+   ctx.shadowBlur = TAMANHO_CASA * 0.55 * pulso;
+   ctx.font = `${TAMANHO_CASA * 0.72}px serif`;
+   ctx.textAlign = 'center';
+   ctx.textBaseLine = 'middle';
+
+   // Corpo do cavalo ametista
+   ctx.fillStyle = peca.color === 'white'
+      ? 'rgba(250, 240, 255, 0.98)'
+      : 'rgba(30, 0, 45, 0.98)';
+   ctx.fillText(peca.symbol, 0, 1);
+
+   for (let i = 0; i < 5; i++) {
+      const fase = (progresso * 3.5 + i * 0.20) % 1;
+      const fx = -10 - fase * 26;
+      const fy = 6 + Math.sin(fase * Math.PI * 2) * 10;
+      const raio = (1 - fase) * 4.5;
+
+      ctx.fillStyle = i % 2 === 0 ? '#ff00d4' : '#e0aaff';
+      ctx.shadowColor = '#ff00aa';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(fx, fy, Math.max(0.8, raio), 0, Math.PI * 2);
+      ctx.fill();
+   }
+
+   ctx.restore();
+}
 // ─────────────────────────────────────────────────────────────
 // [NOVO] DISPATCHERS CENTRAIS
 // Chamados pelo drawBoard.js antes e depois de desenhar a peça.
@@ -346,6 +430,14 @@ export function desenharEfeitosCamadaSobreposicao(ctx, animacao, TAMANHO_CASA) {
 
       case 'rook':
          desenharAuraTorre(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso);
+         break;
+
+      case 'king' :
+         desenharAuraRei(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso);
+         break;
+
+      case 'knight' :
+         desenharAuraCavalo(ctx, peca, x, y, angulo, TAMANHO_CASA, progresso);
          break;
    }
 }
