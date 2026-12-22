@@ -388,6 +388,59 @@ export function desenharAuraCavalo(ctx, peca, x, y, angulo, TAMANHO_CASA, progre
 
    ctx.restore();
 }
+
+export function desenharSombraCavalo(ctx, chaoRow, chaoCol, alturaSalto, TAMANHO_CASA) {
+   const x = chaoCol * TAMANHO_CASA + TAMANHO_CASA / 2;
+   const y = chaoRow * TAMANHO_CASA + TAMANHO_CASA / 2 + 16;
+
+   // Quanto o mais alto o cavalo pula, mais a sombra diminui e fica translucida
+   const escala = Math.max(0.3, 1 - alturaSalto * 0.8);
+   const alpha = Math.max(0.1, 0.45 - alturaSalto * 0.35);
+
+   ctx.save();
+   ctx.translate(x, y);
+   ctx.scale(escala, escala * 0.45);
+   ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+   ctx.beginPath();
+   ctx.arc(0, 0, TAMANHO_CASA * 0.30, 0, Math.PI * 2);
+   ctx.fill();
+   ctx.restore();
+}
+
+export function desenharPousoCavalo(ctx, paraRow, paraCol, progresso, TAMANHO_CASA) {
+   if (progresso < 0.78) return;
+
+   const t = (progresso = 0.78) / 0.22;
+   const x = paraCol * TAMANHO_CASA + TAMANHO_CASA / 2;
+   const y = paraRow * TAMANHO_CASA + TAMANHO_CASA / 2 + 12;
+
+   ctx.save();
+
+   // Anel de choque roxo no chao
+   ctx.globalAlpha = (1 - t) * 0.85;
+   ctx.strokeStyle = '#bf00ff';
+   ctx.lineWidth = 3 * (1 - t);
+   ctx.shadowColor = '#d000ff';
+   ctx.shadowBlur = 10;
+   ctx.beginPath();
+   ctx.ellipse(x, y, t * TAMANHO_CASA * 0.48, t * TAMANHO_CASA * 0.22, 0, 0, Math.PI * 2);
+
+   // Faiscas roxas que saltam no chao ao pousar
+   for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      const dist = t * TAMANHO_CASA * 0.40;
+      const px = x + Math.cos(ang) * dist;
+      const py = y + Math.sin(ang) * dist * 0.5 - (t - 8);
+
+      ctx.fillStyle = '#ff00cc';
+      ctx.shadowColor = '#d000ff';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(0.5, 3.5 * (1 - t)), 0, Math.PI * 2);
+   }
+
+   ctx.restore();
+}
 // ─────────────────────────────────────────────────────────────
 // [NOVO] DISPATCHERS CENTRAIS
 // Chamados pelo drawBoard.js antes e depois de desenhar a peça.
@@ -415,6 +468,15 @@ export function desenharEfeitosCamadaFundo(ctx, animacao, TAMANHO_CASA) {
       const pyChao = (animacao.row + elev) * TAMANHO_CASA + TAMANHO_CASA / 2;
       desenharPassosPeao(ctx, TAMANHO_CASA, progresso, px, pyChao, elev);
       break;
+
+      case 'knight':
+         if (extras?.chaoRow !== undefined) {
+            desenharSombraCavalo(ctx, extras.chaoRow, extras.chaoCol, extras.alturaSalto, TAMANHO_CASA);
+         }
+         desenharSombraCavalo(ctx, paraRow, paraCol, progresso, TAMANHO_CASA);
+         break;
+
+
    }
 }
 
