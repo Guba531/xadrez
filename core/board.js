@@ -167,7 +167,7 @@ export class Board {
   // Por que retornar a peça capturada?
   // O main.js precisa saber se houve captura para atualizar
   // o placar e a lista de peças capturadas na sidebar.
-  moverPeca(deRow, deCol, paraRow, paraCol) {
+  moverPeca(deRow, deCol, paraRow, paraCol) { // funcao importante 1234
     const capturada = this.grid[paraRow][paraCol];
     const peca = this.grid[deRow][deCol];
 
@@ -226,7 +226,7 @@ export class Board {
   }
 
   // 2. Verifica se o Rei de uma cor está em Xeque
-  estaEmXeque(cor) {
+  estaEmXeque(cor) { // funcao importante 3
     const reiPos = this.localizarRei(cor);
     if (!reiPos) return false;
     // O Rei está em xeque se a casa dele "está sendo atacada"
@@ -236,7 +236,7 @@ export class Board {
   // ── temMovimentosLegais ────────────────────────────────
   // Verifica se o jogador da cor especificada ainda tem 
   // alguma jogada possível que não o deixe em Xeque.
-  temMovimentosLegais(cor) {
+  temMovimentosLegais(cor) { // funcao importante 2
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const peca = this.grid[r][c];
